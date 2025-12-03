@@ -1,0 +1,1475 @@
+import React, { useState } from 'react';
+import { ChevronDown, ChevronRight, Database, Shield, BarChart3, Bell, Cog, Cloud, Server } from 'lucide-react';
+
+const TreeNode = ({ node, level = 0 }) => {
+  const [isExpanded, setIsExpanded] = useState(level < 2);
+  
+  const icons = {
+    database: Database,
+    shield: Shield,
+    chart: BarChart3,
+    bell: Bell,
+    cog: Cog,
+    cloud: Cloud,
+    server: Server
+  };
+  
+  const Icon = icons[node.icon] || Cog;
+  
+  return (
+    <div className="ml-4">
+      <div 
+        className={`flex items-start gap-2 py-2 px-3 rounded-lg cursor-pointer transition-all ${
+          level === 0 ? 'bg-blue-600 text-white font-bold text-lg' :
+          level === 1 ? 'bg-blue-100 hover:bg-blue-200 font-semibold' :
+          level === 2 ? 'bg-gray-50 hover:bg-gray-100' :
+          'bg-white hover:bg-gray-50'
+        }`}
+        onClick={() => node.children && setIsExpanded(!isExpanded)}
+      >
+        <div className="flex items-center gap-2 flex-1">
+          {node.children && (
+            <span className="text-sm">
+              {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+            </span>
+          )}
+          {!node.children && <span className="w-5" />}
+          <Icon size={level === 0 ? 24 : 20} />
+          <div className="flex-1">
+            <div>{node.title}</div>
+            {node.description && (
+              <div className={`text-sm mt-1 ${level === 0 ? 'text-blue-100' : 'text-gray-600'}`}>
+                {node.description}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      
+      {node.children && isExpanded && (
+        <div className="ml-2 mt-1 border-l-2 border-blue-300">
+          {node.children.map((child, idx) => (
+            <TreeNode key={idx} node={child} level={level + 1} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const SentinelTree = () => {
+  const treeData = {
+    title: "Microsoft Sentinel",
+    description: "Cloud-native SIEM (Security Information and Event Management) platform - Your 24/7 Security Brain",
+    icon: "shield",
+    children: [
+      {
+        title: "1. Data Collection (Input Layer)",
+        description: "The Eyes and Ears - Gathering security data from every corner of your environment",
+        icon: "database",
+        children: [
+          {
+            title: "A. Third-Party Threat Intelligence Feeds (TAXII 2.0)",
+            description: "External threat intelligence - knowing what bad guys are doing globally",
+            icon: "shield",
+            children: [
+              {
+                title: "Anomali ThreatStream",
+                description: "Commercial threat intelligence with indicators of compromise (IOCs), malware hashes, malicious IPs"
+              },
+              {
+                title: "MISP (Malware Information Sharing Platform)",
+                description: "Open-source threat sharing - community-driven threat data"
+              },
+              {
+                title: "AlienVault OTX",
+                description: "Open threat exchange with real-time threat data"
+              },
+              {
+                title: "What it does: Feeds known bad IPs, domains, file hashes so Sentinel can match them against your data"
+              }
+            ]
+          },
+          {
+            title: "B. Built-in Microsoft Data Connectors",
+            description: "Native integrations - seamless data flow from Microsoft ecosystem",
+            icon: "cloud",
+            children: [
+              {
+                title: "Microsoft 365 Services",
+                children: [
+                  {
+                    title: "Office 365: Email logs, SharePoint access, Teams activity"
+                  },
+                  {
+                    title: "Azure AD: Sign-in logs, risky users, identity protection alerts"
+                  },
+                  {
+                    title: "Exchange Online: Mail flow, phishing attempts, data exfiltration"
+                  },
+                  {
+                    title: "Example: Detects when someone logs in from impossible locations (US then China in 10 minutes)"
+                  }
+                ]
+              },
+              {
+                title: "Microsoft Defender Suite",
+                children: [
+                  {
+                    title: "Defender for Endpoint: Malware detections, suspicious processes, USB insertions"
+                  },
+                  {
+                    title: "Defender for Identity: Kerberos attacks, pass-the-hash, lateral movement"
+                  },
+                  {
+                    title: "Defender for Cloud Apps: Shadow IT, unusual downloads, OAuth app abuse"
+                  },
+                  {
+                    title: "Defender for Cloud: VM vulnerabilities, container threats, IaaS alerts"
+                  },
+                  {
+                    title: "Example: Catches ransomware encrypting files on endpoints in real-time"
+                  }
+                ]
+              },
+              {
+                title: "Azure Platform Services",
+                children: [
+                  {
+                    title: "Azure Activity Logs: Who created/deleted resources, permission changes"
+                  },
+                  {
+                    title: "Azure Firewall: Network traffic allowed/blocked, threat detections"
+                  },
+                  {
+                    title: "Key Vault: Secret access attempts, certificate operations"
+                  },
+                  {
+                    title: "Example: Alerts when someone tries to delete all your databases at 3am"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "C. Built-in Non-Microsoft Data Connectors",
+            description: "Multi-cloud and third-party integrations - Sentinel works with everything",
+            icon: "server",
+            children: [
+              {
+                title: "Cloud Platforms",
+                children: [
+                  {
+                    title: "AWS: CloudTrail logs, GuardDuty findings, VPC flow logs"
+                  },
+                  {
+                    title: "GCP: Cloud Audit logs, Security Command Center alerts"
+                  },
+                  {
+                    title: "Example: Monitors AWS S3 bucket permission changes to prevent data leaks"
+                  }
+                ]
+              },
+              {
+                title: "Network Security",
+                children: [
+                  {
+                    title: "Palo Alto: Firewall logs, URL filtering, threat prevention"
+                  },
+                  {
+                    title: "Cisco: ASA firewall logs, Umbrella DNS security"
+                  },
+                  {
+                    title: "Fortinet: FortiGate traffic logs, IPS events"
+                  },
+                  {
+                    title: "Example: Detects port scanning attempts from external IPs"
+                  }
+                ]
+              },
+              {
+                title: "Endpoint & Email Security",
+                children: [
+                  {
+                    title: "CrowdStrike: EDR alerts, process executions, file modifications"
+                  },
+                  {
+                    title: "Proofpoint: Email threats, phishing clicks, attachment analysis"
+                  },
+                  {
+                    title: "Example: Correlates phishing email with malware execution on endpoint"
+                  }
+                ]
+              },
+              {
+                title: "Identity & Access",
+                children: [
+                  {
+                    title: "Okta: Authentication events, MFA failures, policy violations"
+                  },
+                  {
+                    title: "Ping Identity: SSO activity, suspicious logins"
+                  }
+                ]
+              },
+              {
+                title: "ITSM & Ticketing",
+                children: [
+                  {
+                    title: "ServiceNow: Incident creation, change management"
+                  },
+                  {
+                    title: "Jira: Ticket tracking, workflow automation"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "D. On-Premises Data Collection",
+            description: "Hybrid infrastructure - bringing data from your data center to the cloud",
+            icon: "server",
+            children: [
+              {
+                title: "Log Analytics Agent / Azure Monitor Agent",
+                children: [
+                  {
+                    title: "Windows Servers: Security events, application logs, system logs"
+                  },
+                  {
+                    title: "Linux Servers: Syslog, auth logs, custom logs"
+                  },
+                  {
+                    title: "Collects: Failed logins, privilege escalations, file changes"
+                  },
+                  {
+                    title: "Example: Detects brute force attacks on SSH/RDP"
+                  }
+                ]
+              },
+              {
+                title: "Network Devices",
+                children: [
+                  {
+                    title: "Firewalls: Traffic logs via Syslog/CEF"
+                  },
+                  {
+                    title: "Switches/Routers: Network flow data"
+                  },
+                  {
+                    title: "IDS/IPS: Intrusion detection alerts"
+                  }
+                ]
+              },
+              {
+                title: "Security Appliances",
+                children: [
+                  {
+                    title: "Proxy servers: Web traffic logs"
+                  },
+                  {
+                    title: "VPN gateways: Connection logs"
+                  },
+                  {
+                    title: "Load balancers: Application traffic"
+                  }
+                ]
+              },
+              {
+                title: "Legacy SIEM Migration",
+                children: [
+                  {
+                    title: "CEF/Syslog forwarding from Splunk, QRadar, ArcSight"
+                  },
+                  {
+                    title: "Allows gradual transition to cloud SIEM"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "E. Custom Data Ingestion",
+            description: "Your unique data sources",
+            children: [
+              {
+                title: "REST API: Send custom application logs"
+              },
+              {
+                title: "Data Collector API: Ingest any JSON data"
+              },
+              {
+                title: "Logic Apps: Pull data from proprietary systems"
+              },
+              {
+                title: "Example: Ingest logs from custom-built applications or legacy systems"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        title: "2. Data Processing & Storage Layer",
+        description: "The Brain - Where data is stored, normalized, and prepared for analysis",
+        icon: "database",
+        children: [
+          {
+            title: "A. Log Analytics Workspace (LAW)",
+            description: "The central data lake - stores petabytes of security data for up to 2 years",
+            children: [
+              {
+                title: "Standard Logs",
+                description: "Pre-defined schemas for common security data",
+                children: [
+                  {
+                    title: "SecurityEvent: Windows security logs (Event ID 4624 = successful login)"
+                  },
+                  {
+                    title: "Syslog: Linux system logs"
+                  },
+                  {
+                    title: "CommonSecurityLog: Firewall/network device logs in CEF format"
+                  },
+                  {
+                    title: "SigninLogs: Azure AD authentication attempts"
+                  },
+                  {
+                    title: "All logs queryable with KQL (Kusto Query Language)"
+                  }
+                ]
+              },
+              {
+                title: "Custom Logs & Functions",
+                description: "Your organization's unique data",
+                children: [
+                  {
+                    title: "Custom tables: Create your own schema for proprietary apps"
+                  },
+                  {
+                    title: "Custom parsers: Transform messy logs into structured data"
+                  },
+                  {
+                    title: "Functions: Reusable KQL queries saved as virtual tables"
+                  },
+                  {
+                    title: "Example: Parse mainframe logs into readable format"
+                  }
+                ]
+              },
+              {
+                title: "Data Retention & Cost Management",
+                children: [
+                  {
+                    title: "Hot tier: 90 days of fast access (for active investigations)"
+                  },
+                  {
+                    title: "Archive tier: Up to 7 years for compliance (cheaper storage)"
+                  },
+                  {
+                    title: "Data ingestion billed per GB"
+                  },
+                  {
+                    title: "Table-level retention: Keep critical logs longer than others"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "B. Data Enrichment",
+            description: "Adding context and intelligence to raw logs - turning data into insights",
+            children: [
+              {
+                title: "Threat Intelligence Enrichment",
+                description: "Matching your data against known bad indicators",
+                children: [
+                  {
+                    title: "TI Connector: Imports IOCs (Indicators of Compromise)"
+                  },
+                  {
+                    title: "Automatic matching: Flags IPs/domains/hashes from threat feeds"
+                  },
+                  {
+                    title: "Example: User downloads file with hash matching ransomware campaign"
+                  },
+                  {
+                    title: "TI indicators stored in ThreatIntelligenceIndicator table"
+                  }
+                ]
+              },
+              {
+                title: "Geolocation Intelligence",
+                description: "Understanding where connections come from",
+                children: [
+                  {
+                    title: "GeoIP lookup: Adds country, city, ISP to IP addresses"
+                  },
+                  {
+                    title: "Detects impossible travel (login from US then Russia in 1 hour)"
+                  },
+                  {
+                    title: "Flags connections from high-risk countries"
+                  },
+                  {
+                    title: "Example: Alert when admin logs in from North Korea"
+                  }
+                ]
+              },
+              {
+                title: "User & Entity Information",
+                description: "Behavioral context about users and assets",
+                children: [
+                  {
+                    title: "UEBA baseline: Normal behavior patterns per user"
+                  },
+                  {
+                    title: "Identity data: Department, title, manager, risk score"
+                  },
+                  {
+                    title: "Asset information: Device criticality, owner, location"
+                  },
+                  {
+                    title: "Example: Finance director accessing HR database (unusual for their role)"
+                  }
+                ]
+              },
+              {
+                title: "Watchlists",
+                description: "Your own reference data for enrichment",
+                children: [
+                  {
+                    title: "VIP users: Executives who need extra monitoring"
+                  },
+                  {
+                    title: "Terminated employees: Should not be logging in"
+                  },
+                  {
+                    title: "Known safe IPs: Internal infrastructure to reduce noise"
+                  },
+                  {
+                    title: "Example: Alert only if sensitive data accessed by non-VIP"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "C. Data Normalization",
+            description: "Making different log formats speak the same language",
+            children: [
+              {
+                title: "ASIM (Advanced Security Information Model)",
+                description: "Microsoft's unified schema for security logs"
+              },
+              {
+                title: "Example: Palo Alto firewall logs + Windows firewall logs → normalized network session format"
+              },
+              {
+                title: "Benefit: Write one detection rule that works across all data sources"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        title: "3. Detection & Analysis Engine",
+        description: "The Detective - Finding threats in your data automatically and manually",
+        icon: "chart",
+        children: [
+          {
+            title: "A. Analytics Rules (Automated Detection)",
+            description: "The core threat detection engine - rules that run continuously",
+            children: [
+              {
+                title: "Scheduled Query Rules",
+                description: "KQL queries that run every X minutes looking for threats",
+                children: [
+                  {
+                    title: "How it works: Query runs → Finds matches → Creates alert"
+                  },
+                  {
+                    title: "Example rule: Detect 10+ failed logins from same IP in 5 minutes"
+                  },
+                  {
+                    title: "KQL example: SecurityEvent | where EventID == 4625 | summarize count() by IpAddress"
+                  },
+                  {
+                    title: "Frequency: Every 5 minutes to 14 days depending on threat"
+                  },
+                  {
+                    title: "Entity mapping: Links alerts to specific users, IPs, hosts for correlation"
+                  }
+                ]
+              },
+              {
+                title: "Microsoft Security Analytics",
+                description: "Pre-built detections from Microsoft's threat research team",
+                children: [
+                  {
+                    title: "Fusion ML: Correlates signals across products (e.g., risky login + ransomware execution)"
+                  },
+                  {
+                    title: "Microsoft 365 Defender incidents: Auto-imported from Defender"
+                  },
+                  {
+                    title: "Example: Detects advanced multi-stage attacks automatically"
+                  },
+                  {
+                    title: "Benefit: No tuning needed, updated by Microsoft continuously"
+                  }
+                ]
+              },
+              {
+                title: "Machine Learning (Anomaly Detection)",
+                description: "AI that learns normal behavior and flags deviations",
+                children: [
+                  {
+                    title: "Anomalous Resource Access: User accessing unusual systems"
+                  },
+                  {
+                    title: "Anomalous Login: Odd time, location, or method"
+                  },
+                  {
+                    title: "How it works: 2 weeks baseline → Alerts on statistical outliers"
+                  },
+                  {
+                    title: "Example: Developer who never touches DB suddenly queries 10,000 records"
+                  },
+                  {
+                    title: "Self-tuning: Gets smarter over time, reduces false positives"
+                  }
+                ]
+              },
+              {
+                title: "Threat Intelligence Matching",
+                description: "Detecting known-bad indicators in your environment",
+                children: [
+                  {
+                    title: "Compares logs against threat feeds (IPs, domains, hashes)"
+                  },
+                  {
+                    title: "Example: Firewall log shows connection to command-and-control IP from threat feed"
+                  },
+                  {
+                    title: "Near real-time detection (within minutes of ingestion)"
+                  }
+                ]
+              },
+              {
+                title: "NRT (Near Real-Time) Rules",
+                description: "Ultra-fast detection for critical threats",
+                children: [
+                  {
+                    title: "Runs every 1-5 minutes vs standard 5+ minutes"
+                  },
+                  {
+                    title: "Use case: Ransomware detection, critical admin actions"
+                  },
+                  {
+                    title: "Example: Alert within 60 seconds of ransomware file encryption"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "B. Threat Hunting (Manual Investigation)",
+            description: "Proactive searching for hidden threats that rules might miss",
+            children: [
+              {
+                title: "KQL (Kusto Query Language) Queries",
+                description: "SQL-like language to search through billions of events",
+                children: [
+                  {
+                    title: "Real example: SecurityEvent | where AccountType == 'User' and EventID == 4625 | top 10 by Computer"
+                  },
+                  {
+                    title: "Finds: Top 10 computers with failed login attempts"
+                  },
+                  {
+                    title: "Power: Join multiple tables, time-series analysis, statistical functions"
+                  },
+                  {
+                    title: "Visualization: Results as charts, graphs, maps"
+                  }
+                ]
+              },
+              {
+                title: "Pre-Built Hunting Queries",
+                description: "Library of expert-created hunting queries",
+                children: [
+                  {
+                    title: "300+ queries from Microsoft and community"
+                  },
+                  {
+                    title: "Categories: Persistence, credential access, lateral movement"
+                  },
+                  {
+                    title: "Example: Hunt for PowerShell downloading files from suspicious domains"
+                  },
+                  {
+                    title: "Mapped to MITRE ATT&CK framework"
+                  }
+                ]
+              },
+              {
+                title: "Investigation Graph",
+                description: "Visual map showing how entities connect during an attack",
+                children: [
+                  {
+                    title: "Shows: User → Computer → File → IP → Domain relationships"
+                  },
+                  {
+                    title: "Timeline view: See attack progression over time"
+                  },
+                  {
+                    title: "Example: Trace from phishing email → compromised account → lateral movement → data exfiltration"
+                  }
+                ]
+              },
+              {
+                title: "Bookmarks & Hunting Sessions",
+                description: "Save your findings and collaborate",
+                children: [
+                  {
+                    title: "Bookmark: Save interesting log entries for later"
+                  },
+                  {
+                    title: "Add notes and tags for team collaboration"
+                  },
+                  {
+                    title: "Convert to incident: Turn hunting discovery into tracked case"
+                  }
+                ]
+              },
+              {
+                title: "Livestream",
+                description: "Real-time log monitoring (like tail -f on steroids)",
+                children: [
+                  {
+                    title: "Watch events as they happen"
+                  },
+                  {
+                    title: "Use case: Monitor specific user during investigation"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "C. Workbooks (Dashboards & Reports)",
+            description: "Visual monitoring and trend analysis",
+            children: [
+              {
+                title: "Pre-Built Workbooks",
+                children: [
+                  {
+                    title: "Security Operations Efficiency: Incident response metrics"
+                  },
+                  {
+                    title: "Identity & Access: Failed logins, MFA adoption, risky users"
+                  },
+                  {
+                    title: "Azure Activity: Resource changes, suspicious admin actions"
+                  },
+                  {
+                    title: "50+ workbooks available in Content Hub"
+                  }
+                ]
+              },
+              {
+                title: "Custom Workbooks",
+                description: "Build your own dashboards",
+                children: [
+                  {
+                    title: "Drag-and-drop visualizations: Charts, tables, maps, heatmaps"
+                  },
+                  {
+                    title: "Interactive parameters: Filter by time, user, IP"
+                  },
+                  {
+                    title: "Example: Executive dashboard showing top threats, MTTD, MTTR"
+                  }
+                ]
+              },
+              {
+                title: "Use Cases",
+                children: [
+                  {
+                    title: "SOC health monitoring: How many incidents, avg resolution time"
+                  },
+                  {
+                    title: "Compliance reporting: Evidence for auditors"
+                  },
+                  {
+                    title: "Threat landscape: What attacks are targeting you"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "D. UEBA (User & Entity Behavior Analytics)",
+            description: "AI-powered insider threat and compromised account detection",
+            children: [
+              {
+                title: "Behavior Baselines",
+                children: [
+                  {
+                    title: "Learns: Normal login times, locations, resources accessed per user"
+                  },
+                  {
+                    title: "Analyzes: 30+ behavioral attributes"
+                  },
+                  {
+                    title: "Updates continuously: Adapts to legitimate changes"
+                  }
+                ]
+              },
+              {
+                title: "Anomaly Detection",
+                children: [
+                  {
+                    title: "Flags: First-time country access, unusual data volume, off-hours activity"
+                  },
+                  {
+                    title: "Example: Accountant suddenly downloading entire customer database"
+                  },
+                  {
+                    title: "Risk scores: Low/Medium/High/Critical"
+                  }
+                ]
+              },
+              {
+                title: "Peer Group Analysis",
+                children: [
+                  {
+                    title: "Compares user behavior to similar roles"
+                  },
+                  {
+                    title: "Example: One sales rep accessing 10x more records than peers"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        title: "4. Incident Management & Triage",
+        description: "The Case Manager - Organizing, prioritizing, and tracking security incidents",
+        icon: "bell",
+        children: [
+          {
+            title: "A. Alerts → Incidents Flow",
+            description: "Understanding the progression from detection to case",
+            children: [
+              {
+                title: "Alert (Single Detection)",
+                children: [
+                  {
+                    title: "Created when: Analytics rule finds a match"
+                  },
+                  {
+                    title: "Contains: What happened, when, which entities involved"
+                  },
+                  {
+                    title: "Example: '5 failed login attempts detected for user john@company.com'"
+                  },
+                  {
+                    title: "Severity: Informational, Low, Medium, High, Critical"
+                  }
+                ]
+              },
+              {
+                title: "Incident (Grouped Alerts)",
+                description: "Multiple related alerts combined into one case",
+                children: [
+                  {
+                    title: "Grouping logic: Same user, IP, or time window"
+                  },
+                  {
+                    title: "Example incident: Failed logins → Successful login from new location → Large file download"
+                  },
+                  {
+                    title: "Shows full attack chain instead of 50 separate alerts"
+                  },
+                  {
+                    title: "One incident = one investigation ticket"
+                  }
+                ]
+              },
+              {
+                title: "Why This Matters",
+                children: [
+                  {
+                    title: "Without grouping: 1000 alerts/day = overwhelmed SOC"
+                  },
+                  {
+                    title: "With grouping: 1000 alerts → 50 incidents = manageable"
+                  },
+                  {
+                    title: "Reduces alert fatigue, focuses on real attacks"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "B. Incident Properties & Classification",
+            description: "Organizing incident information",
+            children: [
+              {
+                title: "Status Workflow",
+                children: [
+                  {
+                    title: "New: Just created, not yet reviewed"
+                  },
+                  {
+                    title: "Active: Under investigation"
+                  },
+                  {
+                    title: "Closed: Investigation complete (True/False/Benign positive)"
+                  }
+                ]
+              },
+              {
+                title: "Severity & Priority",
+                children: [
+                  {
+                    title: "Informational: FYI, no action needed"
+                  },
+                  {
+                    title: "Low: Monitor, investigate when time permits"
+                  },
+                  {
+                    title: "Medium: Investigate within 24 hours"
+                  },
+                  {
+                    title: "High: Investigate within 4 hours"
+                  },
+                  {
+                    title: "Critical: Immediate response, potential breach"
+                  }
+                ]
+              },
+              {
+                title: "Assignment & Ownership",
+                children: [
+                  {
+                    title: "Assign to: Tier 1, Tier 2, Tier 3 analyst"
+                  },
+                  {
+                    title: "Owner tracking: Who's working on what"
+                  },
+                  {
+                    title: "Collaboration: Multiple analysts can comment and work together"
+                  }
+                ]
+              },
+              {
+                title: "MITRE ATT&CK Mapping",
+                children: [
+                  {
+                    title: "Tactics: Initial Access, Persistence, Lateral Movement, etc."
+                  },
+                  {
+                    title: "Techniques: T1078 (Valid Accounts), T1486 (Ransomware)"
+                  },
+                  {
+                    title: "Benefit: Understand attack phase, predict next steps"
+                  }
+                ]
+              },
+              {
+                title: "Entities (Connected Assets)",
+                children: [
+                  {
+                    title: "Accounts: Users/service accounts involved"
+                  },
+                  {
+                    title: "Hosts: Computers/servers affected"
+                  },
+                  {
+                    title: "IP addresses: Source/destination of traffic"
+                  },
+                  {
+                    title: "Files: Malware samples, suspicious documents"
+                  },
+                  {
+                    title: "URLs/Domains: C2 servers, phishing sites"
+                  },
+                  {
+                    title: "One click: See all related incidents for an entity"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "C. Investigation Tools",
+            description: "Deep dive capabilities within incidents",
+            children: [
+              {
+                title: "Investigation Graph",
+                description: "Visual attack timeline",
+                children: [
+                  {
+                    title: "Node types: User, Computer, IP, Process, File"
+                  },
+                  {
+                    title: "Relationships: 'User logged into Computer from IP'"
+                  },
+                  {
+                    title: "Timeline slider: Watch attack unfold chronologically"
+                  },
+                  {
+                    title: "Example: See how attacker moved from email → workstation → server → database"
+                  }
+                ]
+              },
+              {
+                title: "Entity Behavior",
+                description: "Detailed forensics per entity",
+                children: [
+                  {
+                    title: "For a user: All logins, resource access, alerts, risk score"
+                  },
+                  {
+                    title: "For a host: Processes, network connections, installed software"
+                  },
+                  {
+                    title: "Timeline: 30 days of activity for context"
+                  },
+                  {
+                    title: "Anomalies: What's unusual about this entity"
+                  }
+                ]
+              },
+              {
+                title: "Log Search from Incident",
+                children: [
+                  {
+                    title: "One click: Jump to KQL query pre-filtered to incident timeframe"
+                  },
+                  {
+                    title: "Hunt for related activity across all logs"
+                  },
+                  {
+                    title: "Example: Find all network connections from compromised IP"
+                  }
+                ]
+              },
+              {
+                title: "Comments & Collaboration",
+                children: [
+                  {
+                    title: "Team notes: 'Contacted user, confirmed suspicious'"
+                  },
+                  {
+                    title: "Timestamp tracking: Full audit trail"
+                  },
+                  {
+                    title: "@mentions: Tag teammates for assistance"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "D. Incident Metrics & SLA Tracking",
+            description: "Measuring SOC performance",
+            children: [
+              {
+                title: "MTTD (Mean Time To Detect)",
+                description: "How fast we find threats"
+              },
+              {
+                title: "MTTR (Mean Time To Respond)",
+                description: "How fast we fix them"
+              },
+              {
+                title: "Incident Volume Trends",
+                description: "Are attacks increasing?"
+              },
+              {
+                title: "False Positive Rate",
+                description: "Rule tuning effectiveness"
+              },
+              {
+                title: "Coverage Metrics",
+                description: "How much of MITRE ATT&CK we detect"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        title: "5. Response & Automation (SOAR)",
+        description: "The Responder - Taking action to stop threats automatically and manually",
+        icon: "cog",
+        children: [
+          {
+            title: "A. Automation Rules",
+            description: "Simple if-this-then-that logic for incident handling",
+            children: [
+              {
+                title: "What They Do",
+                children: [
+                  {
+                    title: "Trigger: When incident is created/updated"
+                  },
+                  {
+                    title: "Conditions: If severity = High AND user = VIP"
+                  },
+                  {
+                    title: "Actions: Auto-assign, change status, run playbook"
+                  },
+                  {
+                    title: "Runs in seconds after incident creation"
+                  }
+                ]
+              },
+              {
+                title: "Common Use Cases",
+                children: [
+                  {
+                    title: "Auto-Triage: High severity → Assign to Tier 2, Low severity → Tier 1"
+                  },
+                  {
+                    title: "Auto-Close False Positives: Known safe IPs → Close as benign"
+                  },
+                  {
+                    title: "VIP Protection: Incidents involving executives → Escalate immediately"
+                  },
+                  {
+                    title: "Time-Based: If not resolved in 4 hours → Re-assign to senior analyst"
+                  },
+                  {
+                    title: "Tag-Based: Incidents with 'Ransomware' tag → Run containment playbook"
+                  }
+                ]
+              },
+              {
+                title: "Example Automation Rule",
+                children: [
+                  {
+                    title: "Trigger: Incident created"
+                  },
+                  {
+                    title: "Condition: Severity = Critical AND Tactic = 'Impact' (ransomware)"
+                  },
+                  {
+                    title: "Actions: 1) Assign to senior analyst 2) Set status to Active 3) Run isolation playbook"
+                  }
+                ]
+              },
+              {
+                title: "Benefits",
+                children: [
+                  {
+                    title: "Consistency: Every high-sev incident handled the same way"
+                  },
+                  {
+                    title: "Speed: Actions happen in seconds, not minutes/hours"
+                  },
+                  {
+                    title: "No coding required: Point-and-click configuration"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "B. Playbooks (Azure Logic Apps)",
+            description: "Complex automated workflows - the actual response actions",
+            children: [
+              {
+                title: "What Are Playbooks",
+                children: [
+                  {
+                    title: "Built on Azure Logic Apps: Visual workflow designer"
+                  },
+                  {
+                    title: "400+ connectors: Microsoft, third-party, custom APIs"
+                  },
+                  {
+                    title: "Trigger: Sentinel incident/alert or manual run"
+                  },
+                  {
+                    title: "Can run: API calls, scripts, approvals, notifications"
+                  }
+                ]
+              },
+              {
+                title: "Containment Playbooks",
+                description: "Stop the threat from spreading",
+                children: [
+                  {
+                    title: "Block Malicious IP: Add to firewall deny list"
+                  },
+                  {
+                    title: "Isolate Compromised Device: Network isolation via Defender, CrowdStrike"
+                  },
+                  {
+                    title: "Disable User Account: Shut down compromised account in Azure AD"
+                  },
+                  {
+                    title: "Revoke User Sessions: Force logout from all apps"
+                  },
+                  {
+                    title: "Block Email Sender: Add to Exchange blocklist"
+                  },
+                  {
+                    title: "Example: Ransomware detected → Isolate device in 30 seconds"
+                  }
+                ]
+              },
+              {
+                title: "Enrichment Playbooks",
+                description: "Gather more information for investigation",
+                children: [
+                  {
+                    title: "IP Reputation Check: Query VirusTotal, AbuseIPDB"
+                  },
+                  {
+                    title: "File Hash Analysis: Submit to ANY.RUN sandbox"
+                  },
+                  {
+                    title: "User Context: Pull from HR system (department, manager)"
+                  },
+                  {
+                    title: "Device Inventory: Check ServiceNow CMDB for asset details"
+                  },
+                  {
+                    title: "GeoIP Lookup: Detailed location info for IP addresses"
+                  },
+                  {
+                    title: "Result: Analysts get full context without manual lookups"
+                  }
+                ]
+              },
+              {
+                title: "Notification Playbooks",
+                description: "Alerting the right people",
+                children: [
+                  {
+                    title: "Email: Send incident summary to SOC manager"
+                  },
+                  {
+                    title: "Teams Message: Post critical alerts to security channel"
+                  },
+                  {
+                    title: "SMS: Text on-call engineer for critical incidents"
+                  },
+                  {
+                    title: "Slack: Notify #security-incidents channel"
+                  },
+                  {
+                    title: "PagerDuty: Create high-priority page"
+                  },
+                  {
+                    title: "Conditional: Only notify if severity = Critical"
+                  }
+                ]
+              },
+              {
+                title: "Ticketing Playbooks",
+                description: "Integration with ITSM systems",
+                children: [
+                  {
+                    title: "ServiceNow: Auto-create incident ticket"
+                  },
+                  {
+                    title: "Jira: Create security task with full context"
+                  },
+                  {
+                    title: "Bi-directional sync: Sentinel incident ↔ ServiceNow ticket"
+                  },
+                  {
+                    title: "Status updates: Closing ServiceNow ticket closes Sentinel incident"
+                  },
+                  {
+                    title: "Benefit: Single pane of glass for IT and security teams"
+                  }
+                ]
+              },
+              {
+                title: "Remediation Playbooks",
+                description: "Fix the problem",
+                children: [
+                  {
+                    title: "Reset Password: Force password change for compromised account"
+                  },
+                  {
+                    title: "Remove Malware: Trigger AV scan and cleanup"
+                  },
+                  {
+                    title: "Restore from Backup: Auto-restore encrypted files"
+                  },
+                  {
+                    title: "Patch Vulnerable System: Push emergency security update"
+                  },
+                  {
+                    title: "Require MFA: Enforce MFA on compromised account"
+                  }
+                ]
+              },
+              {
+                title: "Complex Multi-Step Playbooks",
+                description: "Orchestrating entire response workflows",
+                children: [
+                  {
+                    title: "Phishing Response Workflow:",
+                    children: [
+                      {
+                        title: "1. Get email from mailbox (Graph API)"
+                      },
+                      {
+                        title: "2. Extract URLs and attachments"
+                      },
+                      {
+                        title: "3. Check URLs against VirusTotal"
+                      },
+                      {
+                        title: "4. If malicious: Delete email from all mailboxes"
+                      },
+                      {
+                        title: "5. Block sender domain in Exchange"
+                      },
+                      {
+                        title: "6. Create awareness email to affected users"
+                      },
+                      {
+                        title: "7. Update incident with findings"
+                      },
+                      {
+                        title: "Total time: 2 minutes vs 30 minutes manual"
+                      }
+                    ]
+                  },
+                  {
+                    title: "Ransomware Response Workflow:",
+                    children: [
+                      {
+                        title: "1. Isolate infected device"
+                      },
+                      {
+                        title: "2. Disable user account"
+                      },
+                      {
+                        title: "3. Identify lateral movement (query related logins)"
+                      },
+                      {
+                        title: "4. Isolate all connected devices"
+                      },
+                      {
+                        title: "5. Page incident response team"
+                      },
+                      {
+                        title: "6. Create war room Teams channel"
+                      },
+                      {
+                        title: "7. Document timeline in incident"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                title: "Human Approval in Playbooks",
+                children: [
+                  {
+                    title: "Approval step: Pause for human decision"
+                  },
+                  {
+                    title: "Example: 'Block this IP? Yes/No' → Waits for analyst"
+                  },
+                  {
+                    title: "Use case: High-impact actions need human confirmation"
+                  },
+                  {
+                    title: "Timeout: Auto-reject if no response in 30 minutes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "C. Integration Capabilities",
+            description: "Connecting to your security stack",
+            children: [
+              {
+                title: "Endpoint Security",
+                children: [
+                  {
+                    title: "Microsoft Defender: Isolate device, run AV scan, collect investigation package"
+                  },
+                  {
+                    title: "CrowdStrike: Contain host, retrieve forensics"
+                  },
+                  {
+                    title: "Carbon Black: Kill process, quarantine file"
+                  }
+                ]
+              },
+              {
+                title: "Firewall & Network",
+                children: [
+                  {
+                    title: "Palo Alto: Add IP to block list via API"
+                  },
+                  {
+                    title: "Cisco Firepower: Update security policy"
+                  },
+                  {
+                    title: "Azure Firewall: Modify network rules"
+                  },
+                  {
+                    title: "Zscaler: Block domain/URL category"
+                  }
+                ]
+              },
+              {
+                title: "Identity & Access",
+                children: [
+                  {
+                    title: "Azure AD: Disable user, reset password, revoke tokens"
+                  },
+                  {
+                    title: "Okta: Suspend account, clear sessions"
+                  },
+                  {
+                    title: "Ping: Modify access policies"
+                  }
+                ]
+              },
+              {
+                title: "Threat Intelligence Platforms",
+                children: [
+                  {
+                    title: "ThreatConnect: Submit IOCs, query reputation"
+                  },
+                  {
+                    title: "MISP: Share threat intelligence"
+                  },
+                  {
+                    title: "VirusTotal: File/URL analysis"
+                  }
+                ]
+              },
+              {
+                title: "Communication Platforms",
+                children: [
+                  {
+                    title: "Microsoft Teams: Post adaptive cards, create channels"
+                  },
+                  {
+                    title: "Slack: Send alerts, buttons for actions"
+                  },
+                  {
+                    title: "Email: Rich HTML notifications"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: "D. Manual Response Actions",
+            description: "Analyst-triggered actions from incident page",
+            children: [
+              {
+                title: "Run Playbook Manually: Click button to execute workflow"
+              },
+              {
+                title: "Take Action on Entity: Right-click user/IP/host → Block/Disable/Isolate"
+              },
+              {
+                title: "Best of Both Worlds: Automation available but human controls when to use it"
+              }
+            ]
+          },
+          {
+            title: "E. Response Metrics",
+            description: "Measuring automation effectiveness",
+            children: [
+              {
+                title: "Time Saved: Manual 30 min → Automated 2 min = 93% faster"
+              },
+              {
+                title: "Consistency: 100% of high-sev incidents get same response"
+              },
+              {
+                title: "Playbook Success Rate: Track failures, improve logic"
+              },
+              {
+                title: "False Positive Reduction: Auto-closing saves analyst time"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        title: "6. Integration & Collaboration",
+        description: "Working with other tools and teams",
+        icon: "cloud",
+        children: [
+          {
+            title: "UEBA (User Entity Behavior Analytics)",
+            description: "Detect anomalous user behavior"
+          },
+          {
+            title: "Threat Intelligence Platform",
+            description: "Centralized threat indicator management"
+          },
+          {
+            title: "Content Hub",
+            description: "Pre-built solutions and integrations"
+          },
+          {
+            title: "Community Contributions",
+            description: "Shared queries, workbooks, and playbooks"
+          }
+        ]
+      }
+    ]
+  };
+
+  return (
+    <div className="w-full max-w-5xl mx-auto p-6 bg-gradient-to-br from-blue-50 to-gray-50">
+      <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">Microsoft Sentinel Architecture</h1>
+          <p className="text-gray-600">Click on any section to expand and explore how Microsoft Sentinel works</p>
+        </div>
+        
+        <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+          <h3 className="font-semibold text-blue-900 mb-2">How It Works:</h3>
+          <ol className="text-sm text-blue-800 space-y-1 ml-4">
+            <li><strong>1. Collect:</strong> Data flows in from various sources (cloud, on-prem, third-party)</li>
+            <li><strong>2. Store:</strong> All data goes into Log Analytics Workspace and gets enriched</li>
+            <li><strong>3. Detect:</strong> Analytics rules and ML scan data for threats</li>
+            <li><strong>4. Alert:</strong> Suspicious activity creates alerts, grouped into incidents</li>
+            <li><strong>5. Respond:</strong> Automated playbooks take action, SOC teams investigate</li>
+            <li><strong>6. Improve:</strong> Learn from incidents, update rules, share with community</li>
+          </ol>
+        </div>
+
+        <TreeNode node={treeData} />
+        
+        <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+          <h3 className="font-semibold text-gray-800 mb-2">Key Benefits:</h3>
+          <ul className="text-sm text-gray-700 space-y-1 ml-4 list-disc">
+            <li>Centralized security monitoring across entire organization</li>
+            <li>Automated threat detection and response</li>
+            <li>Built-in AI and machine learning for advanced threats</li>
+            <li>Integrates with existing Microsoft and third-party tools</li>
+            <li>Cloud-native: scalable, no infrastructure to manage</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SentinelTree;
